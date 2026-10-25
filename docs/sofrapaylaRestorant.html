@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SofraPaylaş — Restoranlarda Artan Yemeklerin Ücretsiz Paylaşım Platformu</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- ÜST BİLGİ / KURUMSAL ŞERİT -->
+  <div class="bg-[#162B49] text-white text-xs py-2 px-4">
+    <div class="max-w-6xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-1">
+      <div class="font-medium">
+        T.C. Selçuk Üniversitesi · Teknoloji Fakültesi · Bilgisayar Mühendisliği 
+      </div>
+      <div class="flex items-center gap-3 text-slate-200">
+        <span>Rol: <strong id="activeRoleBadge" class="text-teal-300">Müşteri (Öğrenci)</strong></span>
+        <span class="hidden sm:inline">|</span>
+        <span>Aktif Restoran: <strong id="activeRestBadge" class="text-amber-300">Bereket Konya Mutfağı</strong></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ANA NAVİGASYON -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap justify-between items-center gap-3">
+      <button id="brandBtn" class="flex items-center gap-2.5 text-left focus:outline-none">
+        <div class="w-10 h-10 rounded-xl bg-teal-700 text-white flex items-center justify-center font-extrabold text-lg shadow-sm">
+          SP
+        </div>
+        <div>
+          <div class="text-lg font-extrabold text-[#162B49] leading-tight">SofraPaylaş</div>
+          <div class="text-xs text-slate-500">Artan Yemek Paylaşım Platformu</div>
+        </div>
+      </button>
+
+      <nav class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+        <button data-tab="home" class="nav-tab px-3.5 py-2 rounded-lg text-sm font-semibold bg-teal-700 text-white transition">
+          Ana Sayfa
+        </button>
+        <button data-tab="explore" class="nav-tab px-3.5 py-2 rounded-lg text-sm font-semibold text-slate-700 hover:bg-slate-100 transition">
+          Yemekleri Keşfet
+        </button>
+        <button data-tab="restaurant" class="nav-tab px-3.5 py-2 rounded-lg text-sm font-semibold text-slate-700 hover:bg-slate-100 transition">
+          Restoran Paneli
+        </button>
+        <button data-tab="reservations" class="nav-tab px-3.5 py-2 rounded-lg text-sm font-semibold text-slate-700 hover:bg-slate-100 transition flex items-center gap-1.5">
+          <span>Rezervasyonlarım</span>
+          <span id="resCountBadge" class="bg-amber-500 text-white text-xs font-bold px-2 py-0.5 rounded-full">1</span>
+        </button>
+        <button data-tab="auth" class="nav-tab px-3.5 py-2 rounded-lg text-sm font-semibold text-slate-700 hover:bg-slate-100 transition">
+          Kayıt / Giriş &amp; ER Şeması
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- GIDA GÜVENLİĞİ BİLDİRİMİ (ZORUNLU ETİK / RİSK ÖNLEMİ) -->
+  <div class="bg-amber-50 border-b border-amber-200 px-4 py-2.5">
+    <div class="max-w-6xl mx-auto flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 text-xs text-amber-900">
+      <div>
+        <strong>Gıda Güvenliği Uyarısı:</strong> Gıda güvenliğinden ve içerik/alerjen bilgisinin doğruluğundan paylaşan restoran sorumludur. Eğitim amaçlı prototiptir (5 kurgusal restoran verisiyle çalışır).
+      </div>
+      <div id="toastBanner" class="hidden bg-emerald-700 text-white px-3 py-1 rounded-md font-semibold shadow-sm"></div>
+    </div>
+  </div>
+
+  <!-- ANA İÇERİK ALANI -->
+  <main class="max-w-6xl w-full mx-auto px-4 py-6 flex-1">
+
+    <!-- 1. SEKME: ANA SAYFA -->
+    <section id="view-home" class="space-y-8">
+      <div class="bg-gradient-to-br from-[#162B49] via-[#1c385e] to-teal-800 rounded-2xl p-6 sm:p-10 text-white shadow-lg">
+        <div class="max-w-3xl space-y-4">
+          <span class="inline-block bg-teal-500/20 border border-teal-300/30 text-teal-200 text-xs font-semibold px-3 py-1 rounded-full">
+            SKA 12.3 Sorumlu Üretim ve Tüketim &amp; SKA 2 Açlığa Son
+          </span>
+          <h1 class="text-2xl sm:text-4xl font-extrabold leading-tight">
+            Restoranlarda Artan Yenilebilir Yemekler Çöpe Gitmesin, Ücretsiz Paylaşılsın
+          </h1>
+          <p class="text-slate-200 text-sm sm:text-base leading-relaxed">
+            BM Çevre Programı (UNEP) verilerine göre gıda israfının %26'sı yiyecek hizmeti sektöründen kaynaklanıyor.
+            <strong>SofraPaylaş</strong>, gün sonunda satılmayan taze porsiyonları öğrenciler ve ihtiyaç sahipleriyle
+            <strong>3 adımda online rezervasyon</strong> ve <strong>6 haneli teslim koduyla</strong> güvenli biçimde buluşturur.
+          </p>
+          <div class="flex flex-wrap gap-3 pt-2">
+            <button id="heroExploreBtn" class="bg-teal-500 hover:bg-teal-400 text-slate-950 font-bold px-5 py-2.5 rounded-xl text-sm transition shadow">
+              Yemekleri Keşfet (Aktif İlanlar)
+            </button>
+            <button id="heroRestBtn" class="bg-white/10 hover:bg-white/20 border border-white/25 text-white font-semibold px-5 py-2.5 rounded-xl text-sm transition">
+              Restoran Panelini Aç (İlan Ekle)
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- CANLI İSTATİSTİK KARTLARI -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+          <div class="text-xs font-semibold text-slate-500 uppercase">Tanımlı Örnek Restoran</div>
+          <div id="statRestaurants" class="text-3xl font-extrabold text-[#162B49] mt-1">5</div>
+          <div class="text-xs text-teal-700 font-medium mt-1">Yönetici Onaylı (Seed Data)</div>
+        </div>
+        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+          <div class="text-xs font-semibold text-slate-500 uppercase">Aktif Yemek İlanı</div>
+          <div id="statListings" class="text-3xl font-extrabold text-[#162B49] mt-1">5</div>
+          <div class="text-xs text-slate-600 mt-1">Bugün Teslime Hazır Menü</div>
+        </div>
+        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+          <div class="text-xs font-semibold text-slate-500 uppercase">Kalan Ücretsiz Porsiyon</div>
+          <div id="statPortions" class="text-3xl font-extrabold text-emerald-700 mt-1">33</div>
+          <div class="text-xs text-slate-600 mt-1">Aşırı Rezervasyon Korumalı</div>
+        </div>
+        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+          <div class="text-xs font-semibold text-slate-500 uppercase">Aktif Rezervasyon &amp; Kod</div>
+          <div id="statReservations" class="text-3xl font-extrabold text-amber-600 mt-1">1</div>
+          <div class="text-xs text-slate-600 mt-1">6 Haneli Teslim Kodu Üretildi</div>
+        </div>
+      </div>
+
+      <!-- 3 ADIMDA NASIL ÇALIŞIR -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+        <h2 class="text-lg font-bold text-[#162B49] mb-4">Sistem Nasıl Çalışır? (3 Adımda Rezervasyon ve Teslim Akışı)</h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="w-8 h-8 rounded-lg bg-[#162B49] text-white font-bold flex items-center justify-center text-sm mb-3">1</div>
+            <h3 class="font-bold text-slate-900 mb-1">Restoran Gün Sonu İlanı Girer</h3>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              Onaylı restoranlar gün sonunda artan yemeklerini porsiyon sayısı, hazırlanma saati, son teslim saati ve alerjen bilgisiyle ilan eder.
+            </p>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="w-8 h-8 rounded-lg bg-teal-700 text-white font-bold flex items-center justify-center text-sm mb-3">2</div>
+            <h3 class="font-bold text-slate-900 mb-1">Kullanıcı Porsiyon Ayırır</h3>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              Öğrenciler ve ihtiyaç sahipleri kalan porsiyonu tek bakışta görür, kişi başı sınır dahilinde (1-3 porsiyon) ücretsiz rezerve eder.
+            </p>
+          </div>
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="w-8 h-8 rounded-lg bg-amber-600 text-white font-bold flex items-center justify-center text-sm mb-3">3</div>
+            <h3 class="font-bold text-slate-900 mb-1">6 Haneli Kodla Teslim Alır</h3>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              Sistem 6 haneli tekil teslim kodu üretir. Süresi geçen veya iptal edilen rezervasyonların porsiyonları otomatik olarak ilana geri döner.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. SEKME: YEMEKLERİ KEŞFET -->
+    <section id="view-explore" class="hidden space-y-6">
+      <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex flex-col md:flex-row justify-between items-stretch md:items-center gap-4">
+        <div>
+          <h1 class="text-xl font-bold text-[#162B49]">Yemekleri Keşfet — Bugün Paylaşılan Ücretsiz Porsiyonlar</h1>
+          <p class="text-xs text-slate-500 mt-0.5">Kalan porsiyon ve son teslim saatini inceleyerek 3 adımda rezervasyon yapabilirsiniz.</p>
+        </div>
+        <div class="flex flex-col sm:flex-row gap-2.5">
+          <input
+            id="searchInput"
+            type="text"
+            placeholder="Yemek, restoran veya ilçe ara..."
+            class="border border-slate-300 rounded-lg px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-600"
+          />
+          <select id="filterRestaurant" class="border border-slate-300 rounded-lg px-3 py-2 text-sm bg-white">
+            <option value="ALL">Tüm Restoranlar (5)</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="exploreGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+    </section>
+
+    <!-- 3. SEKME: RESTORAN PANELİ (SAHİPLİK KONTROLLÜ CRUD) -->
+    <section id="view-restaurant" class="hidden space-y-6">
+      <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-teal-700 bg-teal-50 px-2.5 py-1 rounded-md">
+            6-7. Hafta Prototip Çıktısı · Sahiplik Kontrollü Restoran Paneli
+          </span>
+          <h1 class="text-xl font-bold text-[#162B49] mt-2">Restoran İlan Ekleme ve Yönetim Paneli</h1>
+          <p class="text-xs text-slate-600 mt-0.5">
+            Her restoran yalnızca kendi ilanlarını ekleyip düzenleyebilir. Başka restoranların ilanlarında <strong>Sahiplik Kontrolü (Ownership Check)</strong> devreye girer.
+          </p>
+        </div>
+        <div class="flex items-center gap-2 bg-slate-100 p-2.5 rounded-xl border border-slate-200 w-full lg:w-auto">
+          <label for="activeRestSelect" class="text-xs font-bold text-slate-700 whitespace-nowrap">Giriş Yapan Restoran:</label>
+          <select id="activeRestSelect" class="border border-slate-300 rounded-lg px-3 py-1.5 text-sm bg-white font-semibold text-[#162B49] w-full"></select>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- SOL: YENİ İLAN EKLE / DÜZENLE FORMU -->
+        <div class="lg:col-span-5 bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+          <h2 id="formHeading" class="text-base font-bold text-[#162B49] mb-4 pb-2 border-b border-slate-100">
+            Yeni Artan Yemek İlanı Oluştur
+          </h2>
+          <form id="listingForm" class="space-y-3.5">
+            <input type="hidden" id="editListingId" value="" />
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Yemek / Menü Adı</label>
+              <input id="fTitle" type="text" required placeholder="Örn: Mercimek Çorbası ve Bulgur Pilavı" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Menü İçeriği ve Açıklama</label>
+              <textarea id="fDesc" rows="2" required placeholder="Gün sonunda artan taze porsiyon detayı..." class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm"></textarea>
+            </div>
+            <div class="grid grid-cols-3 gap-2.5">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Porsiyon Sayısı</label>
+                <input id="fPortions" type="number" min="1" max="50" value="8" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Hazırlanma</label>
+                <input id="fPrepared" type="time" value="17:00" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Son Teslim</label>
+                <input id="fDeadline" type="time" value="21:30" required class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Alerjen ve İçerik Bilgisi (Zorunlu)</label>
+              <input id="fAllergen" type="text" required placeholder="Örn: Gluten, Süt ürünü (Tereyağı)" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+            </div>
+            <div class="flex gap-2 pt-2">
+              <button type="submit" id="submitListingBtn" class="flex-1 bg-[#162B49] hover:bg-slate-800 text-white font-semibold py-2.5 rounded-lg text-sm transition">
+                İlanı Yayınla
+              </button>
+              <button type="button" id="cancelEditBtn" class="hidden px-4 py-2.5 bg-slate-200 hover:bg-slate-300 text-slate-700 font-semibold rounded-lg text-sm">
+                İptal
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- SAĞ: SAHİPLİK KONTROLLÜ İLAN LİSTESİ -->
+        <div class="lg:col-span-7 bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+          <div class="flex justify-between items-center mb-4 pb-2 border-b border-slate-100">
+            <h2 class="text-base font-bold text-[#162B49]">Sistemdeki İlanlar ve Sahiplik Durumu</h2>
+            <span class="text-xs text-slate-500">Yalnızca kendi restoranınızın ilanlarını düzenleyebilirsiniz</span>
+          </div>
+          <div id="restaurantListingsTable" class="space-y-3"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. SEKME: REZERVASYONLARIM VE 6 HANELİ TESLİM KODU -->
+    <section id="view-reservations" class="hidden space-y-6">
+      <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+        <h1 class="text-xl font-bold text-[#162B49]">Rezervasyonlarım ve 6 Haneli Teslim Kodları</h1>
+        <p class="text-xs text-slate-500 mt-1">
+          Rezerve ettiğiniz porsiyonları son teslim saatinden önce aşağıdaki 6 haneli teslim koduyla restorandan ücretsiz teslim alabilirsiniz. İptal edilen porsiyonlar anında ilana geri aktarılır.
+        </p>
+      </div>
+      <div id="reservationsList" class="space-y-4"></div>
+    </section>
+
+    <!-- 5. SEKME: KAYIT / GİRİŞ SİMÜLASYONU VE VERİTABANI ER ŞEMASI -->
+    <section id="view-auth" class="hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- ROL VE OTURUM SİMÜLATÖRÜ -->
+        <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm space-y-4">
+          <span class="text-xs font-bold uppercase tracking-wider text-teal-700 bg-teal-50 px-2.5 py-1 rounded-md">
+            5. Hafta Çıktısı · ASP.NET Core Identity &amp; JWT
+          </span>
+          <h2 class="text-lg font-bold text-[#162B49]">Rol Tabanlı Giriş ve Kayıt Akışı</h2>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            Sistemde <strong>Müşteri (Customer)</strong>, <strong>Restoran (Restaurant)</strong> ve <strong>Yönetici (Admin)</strong> olmak üzere 3 temel rol tanımlıdır. Şifreler Identity ile özetlenerek (hash) saklanır ve kayıt sırasında KVKK aydınlatma metni onaylanır.
+          </p>
+          <div class="space-y-3 pt-2">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Aktif Rolü Değiştir (Test İçin)</label>
+              <select id="roleSwitchSelect" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm font-semibold">
+                <option value="Müşteri (Öğrenci)">Müşteri (Öğrenci) — İlanları Görür ve Rezervasyon Yapar</option>
+                <option value="Restoran Yetkilisi">Restoran Yetkilisi — Kendi İlanlarını Ekler ve Düzenler</option>
+                <option value="Sistem Yöneticisi (Admin)">Sistem Yöneticisi (Admin) — Restoran Hesaplarını Onaylar</option>
+              </select>
+            </div>
+            <div class="p-3.5 rounded-lg bg-slate-50 border border-slate-200 text-xs space-y-1.5">
+              <div class="font-bold text-slate-800">Kayıt Aydınlatma Metni Özeti:</div>
+              <p class="text-slate-600">
+                Kişisel veriler en az düzeyde (ad soyad, e-posta; restoranlar için ad, adres, telefon) tutulur ve proje sonunda tüm deneme verileri silinir veya anonimleştirilir.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- MSSQL VERİTABANI TABLOLARI VE EKİP GÖREVLERİ -->
+        <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm space-y-4">
+          <span class="text-xs font-bold uppercase tracking-wider text-amber-800 bg-amber-100 px-2.5 py-1 rounded-md">
+            3–5. Hafta Çıktısı · MSSQL Veritabanı &amp; Mimari
+          </span>
+          <h2 class="text-lg font-bold text-[#162B49]">MSSQL Veritabanı Tabloları (ER Özeti)</h2>
+          <div class="space-y-2.5 text-xs">
+            <div class="p-3 rounded-lg bg-slate-50 border border-slate-200">
+              <strong class="text-[#162B49]">1. AspNetUsers &amp; AspNetRoles (Identity):</strong>
+              <span class="text-slate-600"> Id, FullName, Email, PasswordHash, Role (Customer / Restaurant / Admin).</span>
+            </div>
+            <div class="p-3 rounded-lg bg-slate-50 border border-slate-200">
+              <strong class="text-[#162B49]">2. Restaurants (5 Kurgusal Restoran):</strong>
+              <span class="text-slate-600"> Id, OwnerUserId (FK), Name, Address, Phone, IsApproved (Yönetici Onayı).</span>
+            </div>
+            <div class="p-3 rounded-lg bg-slate-50 border border-slate-200">
+              <strong class="text-[#162B49]">3. FoodListings (Yemek İlanları):</strong>
+              <span class="text-slate-600"> Id, RestaurantId (FK), Title, Description, AllergenInfo, PreparedAt, PickupDeadline, TotalPortions, RemainingPortions, RowVersion (Eşzamanlılık).</span>
+            </div>
+            <div class="p-3 rounded-lg bg-slate-50 border border-slate-200">
+              <strong class="text-[#162B49]">4. Reservations (Rezervasyonlar):</strong>
+              <span class="text-slate-600"> Id, FoodListingId (FK), CustomerUserId (FK), PortionCount (1-3), PickupCode (6 Haneli), Status.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- REZERVASYON MODALI (3 ADIMDA REZERVASYON) -->
+  <div id="reserveModal" class="hidden fixed inset-0 bg-slate-900/60 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200 space-y-4">
+      <div class="flex justify-between items-start">
+        <div>
+          <span class="text-xs font-bold text-teal-700 bg-teal-50 px-2.5 py-1 rounded">3 Adımda Hızlı Rezervasyon</span>
+          <h3 id="modalFoodTitle" class="text-lg font-bold text-[#162B49] mt-1">Menü Adı</h3>
+          <p id="modalRestName" class="text-xs text-slate-500"></p>
+        </div>
+        <button id="closeModalBtn" class="text-slate-400 hover:text-slate-600 font-bold text-lg px-2">✕</button>
+      </div>
+
+      <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 text-xs space-y-1">
+        <div><strong>Kalan Porsiyon:</strong> <span id="modalRemaining" class="font-bold text-emerald-700"></span></div>
+        <div><strong>Son Teslim Saati:</strong> <span id="modalDeadline"></span></div>
+        <div><strong>Alerjen / İçerik:</strong> <span id="modalAllergen"></span></div>
+      </div>
+
+      <div>
+        <label for="modalPortionInput" class="block text-xs font-bold text-slate-700 mb-1">
+          Adım 2: Ayırmak İstediğiniz Porsiyon Sayısı (Kişi Başı En Fazla 3)
+        </label>
+        <input id="modalPortionInput" type="number" min="1" max="3" value="1" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm font-bold" />
+      </div>
+
+      <div class="flex gap-2 pt-2">
+        <button id="confirmReserveBtn" class="flex-1 bg-teal-700 hover:bg-teal-800 text-white font-bold py-2.5 rounded-xl text-sm transition">
+          Adım 3: Onayla ve 6 Haneli Kod Al
+        </button>
+        <button id="cancelModalBtn" class="px-4 py-2.5 bg-slate-200 hover:bg-slate-300 text-slate-700 font-semibold rounded-xl text-sm">
+          Vazgeç
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ALT BİLGİ -->
+  <footer class="bg-white border-t border-slate-200 py-4 px-4 text-xs text-slate-500 mt-10">
+    <div class="max-w-6xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-2">
+      <div>
+        <strong>SofraPaylaş</strong> — Hiba Jazba (233301088) · Muhammed Seyed Hemedi (233301097) · Tesnim Suteyf (233301126)
+      </div>
+      <div>Danışman: Prof. Dr. Nurettin Doğan</div>
+    </div>
+  </footer>
+
+  <script>
+    const restaurants = [
+      { id: 1, name: "Bereket Konya Mutfağı", address: "Bosna Hersek Mah. Osmanlı Cad. No:14, Selçuklu/Konya", phone: "0332 241 10 01" },
+      { id: 2, name: "Kampüs Ev Yemekleri", address: "Kosova Mah. Yeni İstanbul Cad. No:88, Selçuklu/Konya", phone: "0332 241 10 02" },
+      { id: 3, name: "Mevlana Pide & Çorba Salonu", address: "Feritpaşa Mah. Nişantaşı Sok. No:5, Selçuklu/Konya", phone: "0332 241 10 03" },
+      { id: 4, name: "Yeşil Meram Lezzet Lokantası", address: "Melikşah Mah. Hocafakıh Cad. No:42, Meram/Konya", phone: "0332 241 10 04" },
+      { id: 5, name: "Zafer Kardeşler Fırın & Izgara", address: "İhsaniye Mah. Kazım Karabekir Cad. No:19, Selçuklu/Konya", phone: "0332 241 10 05" }
+    ];
+
+    let listings = [
+      {
+        id: 101,
+        restaurantId: 1,
+        title: "Mercimek Çorbası ve Bulgur Pilavı Menüsü",
+        description: "Gün sonunda artan sıcak mercimek çorbası, tereyağlı bulgur pilavı ve mevsim salata.",
+        allergenInfo: "Gluten, Süt Ürünü (Tereyağı)",
+        preparedAt: "16:30",
+        pickupDeadline: "21:30",
+        totalPortions: 12,
+        remainingPortions: 8
+      },
+      {
+        id: 102,
+        restaurantId: 2,
+        title: "Orman Kebabı ve Pirinç Pilavı",
+        description: "Öğle servisinden kalan taze sebzeli orman kebabı ve tereyağlı pirinç pilavı.",
+        allergenInfo: "Süt Ürünü (Tereyağı)",
+        preparedAt: "15:30",
+        pickupDeadline: "21:00",
+        totalPortions: 10,
+        remainingPortions: 5
+      },
+      {
+        id: 103,
+        restaurantId: 3,
+        title: "Kıymalı Konya Pidesi (Bıçakarası)",
+        description: "Akşam servisinde fazla hazırlanan sıcak bıçakarası pide porsiyonları.",
+        allergenInfo: "Gluten (Buğday Unu)",
+        preparedAt: "17:45",
+        pickupDeadline: "22:00",
+        totalPortions: 8,
+        remainingPortions: 6
+      },
+      {
+        id: 104,
+        restaurantId: 4,
+        title: "Zeytinyağlı Taze Fasulye ve Fırın Makarna",
+        description: "Günlük taze pişirilmiş zeytinyağlı fasulye, fırın makarna ve süzme yoğurt.",
+        allergenInfo: "Gluten, Yumurta, Süt/Laktoz",
+        preparedAt: "16:00",
+        pickupDeadline: "20:45",
+        totalPortions: 15,
+        remainingPortions: 11
+      },
+      {
+        id: 105,
+        restaurantId: 5,
+        title: "Izgara Köfte ve Közlenmiş Sebze Paketi",
+        description: "Kapanış öncesi paketlenmiş ızgara köfte, köz biber, domates ve sıcak lavaş.",
+        allergenInfo: "Gluten (Lavaş), Soya izi içerebilir",
+        preparedAt: "18:00",
+        pickupDeadline: "22:15",
+        totalPortions: 6,
+        remainingPortions: 3
+      }
+    ];
+
+    let reservations = [
+      {
+        id: 501,
+        listingId: 101,
+        title: "Mercimek Çorbası ve Bulgur Pilavı Menüsü",
+        restaurantName: "Bereket Konya Mutfağı",
+        restaurantAddress: "Bosna Hersek Mah. Osmanlı Cad. No:14, Selçuklu/Konya",
+        portions: 2,
+        pickupDeadline: "21:30",
+        pickupCode: "482916",
+        status: "Bekliyor"
+      }
+    ];
+
+    let currentRestaurantId = 1;
+    let selectedListingIdForModal = null;
+    let toastTimer = null;
+
+    function showToast(msg) {
+      const banner = document.getElementById("toastBanner");
+      banner.textContent = msg;
+      banner.classList.remove("hidden");
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        banner.classList.add("hidden");
+      }, 4000);
+    }
+
+    function getRestaurantById(id) {
+      return restaurants.find((r) => r.id === Number(id)) || restaurants[0];
+    }
+
+    function switchTab(tabName) {
+      const views = ["home", "explore", "restaurant", "reservations", "auth"];
+      views.forEach((v) => {
+        const el = document.getElementById("view-" + v);
+        if (el) el.classList.toggle("hidden", v !== tabName);
+      });
+      document.querySelectorAll(".nav-tab").forEach((btn) => {
+        const isCurrent = btn.getAttribute("data-tab") === tabName;
+        btn.className = isCurrent
+          ? "nav-tab px-3.5 py-2 rounded-lg text-sm font-semibold bg-teal-700 text-white transition flex items-center gap-1.5"
+          : "nav-tab px-3.5 py-2 rounded-lg text-sm font-semibold text-slate-700 hover:bg-slate-100 transition flex items-center gap-1.5";
+      });
+      renderAll();
+    }
+
+    function populateDropdowns() {
+      const filterSel = document.getElementById("filterRestaurant");
+      const activeRestSel = document.getElementById("activeRestSelect");
+
+      filterSel.innerHTML = '<option value="ALL">Tüm Restoranlar (5)</option>';
+      activeRestSel.innerHTML = "";
+
+      restaurants.forEach((r) => {
+        const opt1 = document.createElement("option");
+        opt1.value = String(r.id);
+        opt1.textContent = r.name;
+        filterSel.appendChild(opt1);
+
+        const opt2 = document.createElement("option");
+        opt2.value = String(r.id);
+        opt2.textContent = r.name + " (ID: " + r.id + ")";
+        if (r.id === currentRestaurantId) opt2.selected = true;
+        activeRestSel.appendChild(opt2);
+      });
+    }
+
+    function updateStats() {
+      const totalRemaining = listings.reduce((acc, item) => acc + item.remainingPortions, 0);
+      const activeRes = reservations.filter((r) => r.status === "Bekliyor").length;
+      document.getElementById("statRestaurants").textContent = String(restaurants.length);
+      document.getElementById("statListings").textContent = String(listings.length);
+      document.getElementById("statPortions").textContent = String(totalRemaining);
+      document.getElementById("statReservations").textContent = String(activeRes);
+      document.getElementById("resCountBadge").textContent = String(activeRes);
+      document.getElementById("activeRestBadge").textContent = getRestaurantById(currentRestaurantId).name;
+    }
+
+    function renderExplore() {
+      const grid = document.getElementById("exploreGrid");
+      const q = (document.getElementById("searchInput").value || "").toLowerCase().trim();
+      const restFilter = document.getElementById("filterRestaurant").value;
+
+      const filtered = listings.filter((item) => {
+        const rest = getRestaurantById(item.restaurantId);
+        const matchesRest = restFilter === "ALL" || String(item.restaurantId) === restFilter;
+        const matchesQuery =
+          !q ||
+          item.title.toLowerCase().includes(q) ||
+          item.description.toLowerCase().includes(q) ||
+          rest.name.toLowerCase().includes(q) ||
+          rest.address.toLowerCase().includes(q);
+        return matchesRest && matchesQuery;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full bg-white p-8 rounded-xl border border-slate-200 text-center text-slate-500 text-sm">
+            Arama kriterlerinize uygun aktif yemek ilanı bulunamadı.
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = filtered
+        .map((item) => {
+          const rest = getRestaurantById(item.restaurantId);
+          const hasStock = item.remainingPortions > 0;
+          return `
+            <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 flex flex-col justify-between">
+              <div>
+                <div class="flex justify-between items-start gap-2 mb-2.5">
+                  <span class="text-xs font-bold bg-slate-100 text-[#162B49] px-2.5 py-1 rounded-md">
+                    ${rest.name}
+                  </span>
+                  <span class="text-xs font-bold px-2.5 py-1 rounded-full ${
+                    hasStock ? "bg-emerald-600 text-white" : "bg-rose-100 text-rose-700"
+                  }">
+                    Kalan: ${item.remainingPortions} / ${item.totalPortions} Porsiyon
+                  </span>
+                </div>
+                <h3 class="text-base font-bold text-slate-900 mb-1">${item.title}</h3>
+                <p class="text-xs text-slate-600 mb-3 leading-relaxed">${item.description}</p>
+                <div class="text-xs text-slate-600 bg-slate-50 p-3 rounded-lg border border-slate-100 space-y-1">
+                  <div><strong>Son Teslim Saati:</strong> <span class="text-teal-800 font-bold">${item.pickupDeadline}</span> (Hazırlanma: ${item.preparedAt})</div>
+                  <div><strong>Alerjen / İçerik:</strong> ${item.allergenInfo}</div>
+                  <div><strong>Adres:</strong> ${rest.address}</div>
+                </div>
+              </div>
+              <button
+                data-reserve-id="${item.id}"
+                ${hasStock ? "" : "disabled"}
+                class="reserve-btn mt-4 w-full py-2.5 rounded-xl font-bold text-sm transition ${
+                  hasStock
+                    ? "bg-teal-700 hover:bg-teal-800 text-white shadow-sm"
+                    : "bg-slate-200 text-slate-400 cursor-not-allowed"
+                }"
+              >
+                ${hasStock ? "Ücretsiz Porsiyon Ayır (Rezerve Et)" : "Tüm Porsiyonlar Tükendi"}
+              </button>
+            </div>
+          `;
+        })
+        .join("");
+
+      grid.querySelectorAll(".reserve-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const id = Number(btn.getAttribute("data-reserve-id"));
+          openReserveModal(id);
+        });
+      });
+    }
+
+    function renderRestaurantPanel() {
+      const container = document.getElementById("restaurantListingsTable");
+      container.innerHTML = listings
+        .map((item) => {
+          const rest = getRestaurantById(item.restaurantId);
+          const isOwner = item.restaurantId === currentRestaurantId;
+          return `
+            <div class="p-3.5 rounded-xl border ${
+              isOwner ? "border-teal-300 bg-teal-50/40" : "border-slate-200 bg-slate-50"
+            } flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+              <div class="space-y-1">
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-bold px-2 py-0.5 rounded ${
+                    isOwner ? "bg-teal-700 text-white" : "bg-slate-200 text-slate-700"
+                  }">
+                    ${rest.name} ${isOwner ? "(Sizin Restoranınız)" : "(Başka Restoran)"}
+                  </span>
+                  <span class="text-xs font-semibold text-slate-600">
+                    Kalan: ${item.remainingPortions}/${item.totalPortions} · Son Teslim: ${item.pickupDeadline}
+                  </span>
+                </div>
+                <div class="text-sm font-bold text-slate-900">${item.title}</div>
+                <div class="text-xs text-slate-500">Alerjen: ${item.allergenInfo}</div>
+              </div>
+              <div class="flex items-center gap-2 self-end sm:self-center">
+                ${
+                  isOwner
+                    ? `<button data-edit-id="${item.id}" class="edit-listing-btn px-3 py-1.5 rounded-lg bg-[#162B49] hover:bg-slate-800 text-white text-xs font-semibold">Düzenle</button>
+                       <button data-del-id="${item.id}" class="del-listing-btn px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold">Kaldır</button>`
+                    : `<span class="text-xs font-semibold text-slate-400 bg-white border border-slate-200 px-2.5 py-1 rounded-lg">🔒 Sahiplik Korumalı (403 Forbid)</span>`
+                }
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+
+      container.querySelectorAll(".edit-listing-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const id = Number(btn.getAttribute("data-edit-id"));
+          const item = listings.find((x) => x.id === id);
+          if (!item) return;
+          document.getElementById("editListingId").value = String(item.id);
+          document.getElementById("fTitle").value = item.title;
+          document.getElementById("fDesc").value = item.description;
+          document.getElementById("fPortions").value = String(item.totalPortions);
+          document.getElementById("fPrepared").value = item.preparedAt;
+          document.getElementById("fDeadline").value = item.pickupDeadline;
+          document.getElementById("fAllergen").value = item.allergenInfo;
+          document.getElementById("formHeading").textContent = "İlanı Düzenle (#" + item.id + ")";
+          document.getElementById("submitListingBtn").textContent = "Değişiklikleri Kaydet";
+          document.getElementById("cancelEditBtn").classList.remove("hidden");
+        });
+      });
+
+      container.querySelectorAll(".del-listing-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const id = Number(btn.getAttribute("data-del-id"));
+          listings = listings.filter((x) => x.id !== id);
+          showToast("İlan kaldırıldı.");
+          renderAll();
+        });
+      });
+    }
+
+    function renderReservations() {
+      const container = document.getElementById("reservationsList");
+      if (reservations.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white p-8 rounded-xl border border-slate-200 text-center text-slate-500 text-sm">
+            Henüz bir rezervasyonunuz bulunmuyor. "Yemekleri Keşfet" sekmesinden porsiyon ayırabilirsiniz.
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = reservations
+        .map((r) => {
+          const isWaiting = r.status === "Bekliyor";
+          return `
+            <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+              <div class="space-y-1">
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-bold px-2.5 py-0.5 rounded-full ${
+                    isWaiting ? "bg-amber-100 text-amber-800" : "bg-slate-200 text-slate-600"
+                  }">
+                    Durum: ${r.status}
+                  </span>
+                  <span class="text-xs font-semibold text-slate-500">${r.restaurantName}</span>
+                </div>
+                <h3 class="text-base font-bold text-[#162B49]">${r.title} (${r.portions} Porsiyon)</h3>
+                <p class="text-xs text-slate-600">Adres: ${r.restaurantAddress} · Son Teslim Saati: <strong>${r.pickupDeadline}</strong></p>
+              </div>
+              <div class="flex items-center gap-3 self-end md:self-center">
+                <div class="bg-slate-900 text-white px-4 py-2 rounded-xl text-center">
+                  <div class="text-[10px] uppercase tracking-wider text-slate-300">6 Haneli Teslim Kodu</div>
+                  <div class="text-lg font-extrabold tracking-widest text-teal-300">${r.pickupCode}</div>
+                </div>
+                ${
+                  isWaiting
+                    ? `<button data-cancel-res="${r.id}" class="cancel-res-btn px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold">
+                         İptal Et (Porsiyonu İade Et)
+                       </button>`
+                    : ""
+                }
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+
+      container.querySelectorAll(".cancel-res-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const id = Number(btn.getAttribute("data-cancel-res"));
+          const resObj = reservations.find((x) => x.id === id);
+          if (!resObj || resObj.status !== "Bekliyor") return;
+          resObj.status = "İptal Edildi (Porsiyon İlana Döndü)";
+          const listing = listings.find((l) => l.id === resObj.listingId);
+          if (listing) {
+            listing.remainingPortions = Math.min(listing.totalPortions, listing.remainingPortions + resObj.portions);
+          }
+          showToast("Rezervasyon iptal edildi ve " + resObj.portions + " porsiyon ilana geri eklendi.");
+          renderAll();
+        });
+      });
+    }
+
+    function openReserveModal(listingId) {
+      const item = listings.find((x) => x.id === listingId);
+      if (!item || item.remainingPortions <= 0) return;
+      selectedListingIdForModal = listingId;
+      const rest = getRestaurantById(item.restaurantId);
+      document.getElementById("modalFoodTitle").textContent = item.title;
+      document.getElementById("modalRestName").textContent = rest.name + " — " + rest.address;
+      document.getElementById("modalRemaining").textContent = item.remainingPortions + " Porsiyon";
+      document.getElementById("modalDeadline").textContent = item.pickupDeadline;
+      document.getElementById("modalAllergen").textContent = item.allergenInfo;
+      const input = document.getElementById("modalPortionInput");
+      input.max = String(Math.min(3, item.remainingPortions));
+      input.value = "1";
+      document.getElementById("reserveModal").classList.remove("hidden");
+    }
+
+    function closeReserveModal() {
+      selectedListingIdForModal = null;
+      document.getElementById("reserveModal").classList.add("hidden");
+    }
+
+    function renderAll() {
+      updateStats();
+      renderExplore();
+      renderRestaurantPanel();
+      renderReservations();
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      populateDropdowns();
+      renderAll();
+
+      document.querySelectorAll(".nav-tab").forEach((btn) => {
+        btn.addEventListener("click", () => switchTab(btn.getAttribute("data-tab")));
+      });
+
+      document.getElementById("brandBtn").addEventListener("click", () => switchTab("home"));
+      document.getElementById("heroExploreBtn").addEventListener("click", () => switchTab("explore"));
+      document.getElementById("heroRestBtn").addEventListener("click", () => switchTab("restaurant"));
+
+      document.getElementById("searchInput").addEventListener("input", renderExplore);
+      document.getElementById("filterRestaurant").addEventListener("change", renderExplore);
+
+      document.getElementById("activeRestSelect").addEventListener("change", (e) => {
+        currentRestaurantId = Number(e.target.value);
+        resetListingForm();
+        renderAll();
+        showToast("Aktif restoran hesabı değiştirildi: " + getRestaurantById(currentRestaurantId).name);
+      });
+
+      document.getElementById("roleSwitchSelect").addEventListener("change", (e) => {
+        document.getElementById("activeRoleBadge").textContent = e.target.value;
+        showToast("Aktif rol güncellendi: " + e.target.value);
+      });
+
+      document.getElementById("closeModalBtn").addEventListener("click", closeReserveModal);
+      document.getElementById("cancelModalBtn").addEventListener("click", closeReserveModal);
+
+      document.getElementById("confirmReserveBtn").addEventListener("click", () => {
+        if (!selectedListingIdForModal) return;
+        const item = listings.find((x) => x.id === selectedListingIdForModal);
+        if (!item) return;
+        const reqPortions = Math.max(1, Math.min(3, Number(document.getElementById("modalPortionInput").value) || 1));
+        if (reqPortions > item.remainingPortions) {
+          showToast("Hata: Kalan porsiyondan fazlası rezerve edilemez!");
+          return;
+        }
+        item.remainingPortions -= reqPortions;
+        const code = String(Math.floor(100000 + Math.random() * 900000));
+        const rest = getRestaurantById(item.restaurantId);
+        reservations.unshift({
+          id: Date.now(),
+          listingId: item.id,
+          title: item.title,
+          restaurantName: rest.name,
+          restaurantAddress: rest.address,
+          portions: reqPortions,
+          pickupDeadline: item.pickupDeadline,
+          pickupCode: code,
+          status: "Bekliyor"
+        });
+        closeReserveModal();
+        switchTab("reservations");
+        showToast("Rezervasyon onaylandı! 6 Haneli Teslim Kodunuz: " + code);
+      });
+
+      function resetListingForm() {
+        document.getElementById("editListingId").value = "";
+        document.getElementById("fTitle").value = "";
+        document.getElementById("fDesc").value = "";
+        document.getElementById("fPortions").value = "8";
+        document.getElementById("fPrepared").value = "17:00";
+        document.getElementById("fDeadline").value = "21:30";
+        document.getElementById("fAllergen").value = "";
+        document.getElementById("formHeading").textContent = "Yeni Artan Yemek İlanı Oluştur";
+        document.getElementById("submitListingBtn").textContent = "İlanı Yayınla";
+        document.getElementById("cancelEditBtn").classList.add("hidden");
+      }
+
+      document.getElementById("cancelEditBtn").addEventListener("click", resetListingForm);
+
+      document.getElementById("listingForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const editId = Number(document.getElementById("editListingId").value);
+        const title = document.getElementById("fTitle").value.trim();
+        const description = document.getElementById("fDesc").value.trim();
+        const totalPortions = Math.max(1, Number(document.getElementById("fPortions").value) || 5);
+        const preparedAt = document.getElementById("fPrepared").value;
+        const pickupDeadline = document.getElementById("fDeadline").value;
+        const allergenInfo = document.getElementById("fAllergen").value.trim();
+
+        if (editId) {
+          const existing = listings.find((x) => x.id === editId);
+          if (existing && existing.restaurantId === currentRestaurantId) {
+            existing.title = title;
+            existing.description = description;
+            existing.totalPortions = totalPortions;
+            existing.remainingPortions = Math.min(existing.remainingPortions, totalPortions);
+            existing.preparedAt = preparedAt;
+            existing.pickupDeadline = pickupDeadline;
+            existing.allergenInfo = allergenInfo;
+            showToast("İlan başarıyla güncellendi.");
+          }
+        } else {
+          listings.unshift({
+            id: Math.floor(200 + Math.random() * 800),
+            restaurantId: currentRestaurantId,
+            title,
+            description,
+            allergenInfo,
+            preparedAt,
+            pickupDeadline,
+            totalPortions,
+            remainingPortions: totalPortions
+          });
+          showToast("Yeni yemek ilanı başarıyla eklendi!");
+        }
+        resetListingForm();
+        renderAll();
+      });
+    });
+  </script>
+</body>
+</html>
