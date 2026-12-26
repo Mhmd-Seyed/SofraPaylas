@@ -123,7 +123,7 @@ function RegisterForm({ onRegisteredWithoutLogin }) {
   const [errors, setErrors] = useState({});
   const [apiError, setApiError] = useState('');
   const [busy, setBusy] = useState(false);
-  const isRestaurant = form.role === 'Restaurant';
+  const isRestaurant = form.role === 'Paylşımcı işletme';
   const checks = passwordChecks(form.password);
 
   const set = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }));

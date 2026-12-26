@@ -23,22 +23,7 @@ function ScrollToTop() {
 }
 
 function DemoBanner() {
-  const [demo, setDemo] = useState(isDemoMode());
-  useEffect(() => {
-    const unsubscribe = onDemoModeChange(setDemo);
-    return () => {
-      unsubscribe();
-    };
-  }, []);
-  if (!demo) return null;
-  return (
-    <div className="border-b border-blue-300 bg-blue-50 text-blue-950">
-      <p className="container-page py-2 text-center text-sm sm:text-base">
-        <strong>Demo modu:</strong> Sunucu bağlı olmadığı için kurgusal örnek veriler gösteriliyor. Sayfa yenilenince veriler
-        sıfırlanır.
-      </p>
-    </div>
-  );
+  return null;
 }
 
 function FlashMessage() {
@@ -90,13 +75,6 @@ export default function App() {
       >
         İçeriğe geç
       </a>
-
-      <div className="border-b border-amber-400 bg-amber-100 text-amber-950">
-        <p className="container-page py-2 text-center text-sm sm:text-base">
-          <strong>Bilgilendirme:</strong> Bu bir eğitim / prototip projesidir. Gerçek bir restoranla çalışılmamaktadır ve gerçek
-          yemek dağıtımı yapılmamaktadır.
-        </p>
-      </div>
 
       <Navbar />
       <DemoBanner />
